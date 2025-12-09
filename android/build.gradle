@@ -1,0 +1,43 @@
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.1.20"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+// Workaround for older third-party libraries expecting jcenter() or missing compileSdk.
+subprojects { subproj ->
+    if (subproj.name.contains("react-native-voice")) {
+        subproj.buildscript.repositories {
+            google()
+            mavenCentral()
+        }
+        subproj.repositories {
+            google()
+            mavenCentral()
+        }
+        subproj.afterEvaluate {
+            if (subproj.hasProperty('android')) {
+                def androidExt = subproj.android
+                if (androidExt.hasProperty('compileSdkVersion')) {
+                    androidExt.compileSdkVersion = rootProject.ext.compileSdkVersion
+                }
+            }
+        }
+    }
+}
